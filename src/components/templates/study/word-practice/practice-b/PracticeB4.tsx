@@ -1,16 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 
 import { media } from '@styles/tokens/breakpoints'
 import { useTranslation } from 'react-i18next'
 import styled from 'styled-components'
 
+import TextBox from '@components/atoms/common/TextBox'
+import { MeaningPanel } from '@components/atoms/study/activities/vocabulary-test-03/MeaningPanel'
 import QuizComment from '@components/atoms/study/comments/QuizComment'
 import QuizCorrectConfettiLayer from '@components/atoms/study/feedback/QuizCorrectConfettiLayer'
 import { QuizBody } from '@components/atoms/study/layout/QuizBody'
 import ConsumableSpellingKeyboard from '@components/organisms/study/common/ConsumableSpellingKeyboard'
-import { SpellingSlotDisplay } from '@components/organisms/study/common/SpellingInputDisplay'
+import MobileVocabularyInput from '@components/organisms/study/common/MobileVocabularyInput'
+import SpellingInputDisplay from '@components/organisms/study/common/SpellingInputDisplay'
 import { ACTIVITY_INSTRUCTIONS } from '@constants/study/activityInstructions'
-import { useActivityStageFooter } from '@contexts/ActivityStageFooterContext'
 import { useWordPracticeScoreOptional } from '@contexts/WordPracticeScoreContext'
 import { useSpellingPhysicalKeyboard } from '@hooks/study/remix/useSpellingPhysicalKeyboard'
 import { useIncorrectSoundPlayer } from '@hooks/study/useIncorrectSoundPlayer'
@@ -43,13 +46,13 @@ export default function PracticeB4({
   const [isCorrect, setIsCorrect] = useState(false)
   const [showIncorrect, setShowIncorrect] = useState(false)
   const [isNativeKeyboard, setIsNativeKeyboard] = useState(false)
+  const mobileInputRef = useRef<HTMLInputElement>(null)
   const isWorkingRef = useRef(false)
   const wordAudioRef = useRef<HTMLAudioElement | null>(null)
   const { confettiBurstKey, trigger, clearConfetti } =
     useQuizCorrectCelebration()
   const { triggerShake } = useQuizContainerShake()
   const { play: playIncorrectSound } = useIncorrectSoundPlayer()
-  const { setFooter } = useActivityStageFooter()
   const isMobileViewport = useMobileViewport()
 
   const currentItem = items[currentIndex]
@@ -194,45 +197,10 @@ export default function PracticeB4({
     if (!isMobileViewport) setIsNativeKeyboard(false)
   }, [isMobileViewport])
 
-  useEffect(() => {
-    if (!isMobileViewport) {
-      setFooter(null)
-      return undefined
-    }
-
-    setFooter(
-      <MobileKeyboardFooter>
-        <ConsumableSpellingKeyboard
-          correctWord={correctWord}
-          inputLetters={inputLetters}
-          allowNativeKeyboard={isMobileViewport}
-          isNativeMode={isNativeKeyboard}
-          disabled={isAnswered}
-          allowFullKeyboardToggle
-          isEnterEnabled={isAllFilled && !isAnswered}
-          onNativeModeChange={setIsNativeKeyboard}
-          onNativeValueChange={handleNativeValueChange}
-          onRemoveInputLetter={removeInputLetter}
-          onKeyPress={handleKeyPress}
-        />
-      </MobileKeyboardFooter>,
-    )
-
-    return () => {
-      setFooter(null)
-    }
-  }, [
-    correctWord,
-    handleKeyPress,
-    handleNativeValueChange,
-    inputLetters,
-    isAllFilled,
-    isAnswered,
-    isMobileViewport,
-    isNativeKeyboard,
-    removeInputLetter,
-    setFooter,
-  ])
+  const onMobileInputModeChange = useCallback((mode: string) => {
+    flushSync(() => setIsNativeKeyboard(mode === 'full'))
+    if (mode === 'full') mobileInputRef.current?.focus({ preventScroll: true })
+  }, [])
 
   useEffect(() => {
     setInputLetters('')
@@ -263,49 +231,85 @@ export default function PracticeB4({
   if (!currentItem) return null
 
   return (
-    <QuizCorrectConfettiLayer
+    <TypingLayer
       burstKey={confettiBurstKey}
       onBurstEnd={clearConfetti}
     >
-      <QuizBody $fillToMaxHeightOnTablet={!isMobileViewport}>
+      <TypingBody
+        data-b4-typing={isMobileViewport || undefined}
+        $maxHeightPx={isMobileViewport ? null : undefined}
+        $fillToMaxHeightOnTablet={!isMobileViewport}
+      >
         <QuizComment>{t(ACTIVITY_INSTRUCTIONS.PRACTICE_B4)}</QuizComment>
 
-        <PromptPanel>
-          <MeaningPrompt>{currentItem.meaning}</MeaningPrompt>
-        </PromptPanel>
-
-        <SpellingSlotDisplay
+        <SpellingInputDisplay
           correctWord={correctWord}
           inputLetters={inputLetters}
           isCorrect={isCorrect}
           isIncorrect={showIncorrect}
+          fillHeightOnTablet={isMobileViewport}
+          highlightNextSlot={!isAnswered}
+          plainDisplay
           onInputLetterClick={isAnswered ? undefined : removeInputLetter}
+          onKeyPress={handleKeyPress}
+          nativeInput={
+            isMobileViewport && isNativeKeyboard ? (
+              <MobileVocabularyInput
+                inputRef={mobileInputRef}
+                word={correctWord}
+                value={inputLetters}
+                onValueChange={handleNativeValueChange}
+                onEnter={() => handleKeyPress('enter')}
+              />
+            ) : undefined
+          }
+          renderDisplay={(display) => (
+            <MeaningPanel>
+              <TextBox fontSize={1.6} fontWeight={700} color='primary'>
+                {currentItem.meaning}
+              </TextBox>
+              {display}
+            </MeaningPanel>
+          )}
+          keyboardReplacement={
+            <InlineKeyboardArea>
+              <ConsumableSpellingKeyboard
+                correctWord={correctWord}
+                inputLetters={inputLetters}
+                systemKeyboardForFullMode={isMobileViewport}
+                hideScrambleDelete={isMobileViewport}
+                isNativeMode={false}
+                onInputModeChange={
+                  isMobileViewport ? onMobileInputModeChange : undefined
+                }
+                disabled={isAnswered}
+                allowFullKeyboardToggle
+                isEnterEnabled={isAllFilled && !isAnswered}
+                onNativeModeChange={setIsNativeKeyboard}
+                onNativeValueChange={handleNativeValueChange}
+                onRemoveInputLetter={removeInputLetter}
+                onKeyPress={handleKeyPress}
+              />
+            </InlineKeyboardArea>
+          }
         />
-
-        {!isMobileViewport ? (
-          <InlineKeyboardArea>
-            <ConsumableSpellingKeyboard
-              correctWord={correctWord}
-              inputLetters={inputLetters}
-              allowNativeKeyboard={isMobileViewport}
-              isNativeMode={isNativeKeyboard}
-              disabled={isAnswered}
-              allowFullKeyboardToggle
-              isEnterEnabled={isAllFilled && !isAnswered}
-              onNativeModeChange={setIsNativeKeyboard}
-              onNativeValueChange={handleNativeValueChange}
-              onRemoveInputLetter={removeInputLetter}
-              onKeyPress={handleKeyPress}
-            />
-          </InlineKeyboardArea>
-        ) : null}
-      </QuizBody>
-    </QuizCorrectConfettiLayer>
+      </TypingBody>
+    </TypingLayer>
   )
 }
 
-const MobileKeyboardFooter = styled.div`
-  width: 100%;
+const TypingLayer = styled(QuizCorrectConfettiLayer)`
+  ${media.mobile} {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+  }
+`
+
+const TypingBody = styled(QuizBody)`
+  ${media.mobile} {
+    flex: 1 0 auto;
+  }
 `
 
 const InlineKeyboardArea = styled.div`
@@ -319,32 +323,5 @@ const InlineKeyboardArea = styled.div`
 
   ${media.touchTablet} {
     margin-top: auto;
-  }
-`
-
-const PromptPanel = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  width: 100%;
-  padding: 40px 0 24px;
-
-  ${media.mobile} {
-    padding: 20px 0 12px;
-    gap: 12px;
-  }
-`
-
-const MeaningPrompt = styled.p`
-  margin: 0;
-  font-family: 'Rg-B', sans-serif;
-  font-size: 36px;
-  font-weight: 600;
-  line-height: 1.2;
-  color: #3c4b62;
-  text-align: center;
-
-  ${media.mobile} {
-    font-size: 24px;
   }
 `

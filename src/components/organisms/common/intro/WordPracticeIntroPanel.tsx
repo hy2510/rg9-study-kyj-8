@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
+import styled from 'styled-components'
 
-import IntroCoverBook from '@components/molecules/common/intro/IntroCoverBook'
 import {
   IntroBackdrop,
   IntroColumn,
@@ -23,12 +23,18 @@ export default function WordPracticeIntroPanel({
       aria-modal='true'
       aria-labelledby='intro-title'
     >
-      <IntroColumn>
+      <WordPracticeIntroColumn>
         <IntroTitle id='intro-title'>{t('intro.wordPracticeTitle')}</IntroTitle>
         <IntroStartButton type='button' onClick={onStart}>
           {t('intro.start')}
         </IntroStartButton>
-      </IntroColumn>
+      </WordPracticeIntroColumn>
     </IntroBackdrop>
   )
 }
+
+const WordPracticeIntroColumn = styled(IntroColumn)`
+  ${IntroTitle}, ${IntroStartButton} {
+    font-family: 'Rg-R', 'Chiron GoRound TC', sans-serif;
+  }
+`

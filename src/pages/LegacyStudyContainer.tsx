@@ -137,16 +137,17 @@ export default function LegacyStudyContainer({
   const isReviewPass = isReviewPassMode(studyInfo, bookInfo)
   const isReviewFail = isReviewFailMode(studyInfo, bookInfo)
   const isVocabularyActivity = VOCABULARY_ACTIVITIES.has(currentActivity)
-  const fitMobileKeyboardViewport =
-    isVocabularyActivity ||
-    currentActivity === ACTIVITY.CLOZE_2 ||
-    currentActivity === ACTIVITY.CLOZE_3 ||
-    currentActivity === ACTIVITY.WRITING_2
   const bookLevelNum = Number.parseInt(
     bookInfo.BookLevel?.trim().substring(0, 1) ?? '',
     10,
   )
   const isLevel2OrAbove = Number.isFinite(bookLevelNum) && bookLevelNum >= 2
+  const fitMobileKeyboardViewport =
+    (isVocabularyActivity && isLevel2OrAbove) ||
+    currentActivity === ACTIVITY.VOCABULARY_3 ||
+    currentActivity === ACTIVITY.CLOZE_2 ||
+    currentActivity === ACTIVITY.CLOZE_3 ||
+    currentActivity === ACTIVITY.WRITING_2
 
   const needsVocaPreview = isVocabularyActivity
   const shouldAutoOpenVocaCards = isVocabularyActivity && !isLevel2OrAbove

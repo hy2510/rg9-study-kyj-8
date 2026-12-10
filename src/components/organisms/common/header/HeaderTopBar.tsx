@@ -101,8 +101,8 @@ const MenuButton = styled.button`
   }
 
   ${media.mobile} {
-    top: max(44px, calc(16px + ${SAFE_AREA_TOP}));
-    right: calc(8px + ${SAFE_AREA_RIGHT});
+    top: calc(14px + ${SAFE_AREA_TOP});
+    right: calc(6px + ${SAFE_AREA_RIGHT});
   }
 `
 

@@ -83,6 +83,10 @@ const StageWrapper = styled.div<{ $mobileFooter?: boolean }>`
 
   ${media.mobile} {
     padding: 0 8px;
+
+    &:has([data-b4-typing]) {
+      padding: calc(60px + env(safe-area-inset-top, 0px)) 8px 16px;
+    }
   }
 
   ${({ $mobileFooter }) =>
@@ -106,6 +110,7 @@ const StageFooter = styled.div`
   ${media.mobile} {
     display: block;
     margin-bottom: calc(50px + env(safe-area-inset-bottom, 0px));
+
     background-color: rgba(255, 255, 255, 0.9);
     -webkit-backdrop-filter: blur(3px);
     backdrop-filter: blur(3px);
@@ -120,6 +125,11 @@ const StageContent = styled.div<{ $mobileFooter?: boolean }>`
 
   ${media.mobile} {
     max-width: none;
+
+    &:has([data-b4-typing]) {
+      height: 100%;
+      min-height: 0;
+    }
   }
 
   ${({ $mobileFooter }) =>
@@ -164,6 +174,13 @@ const StagePanel = styled.div<{
 
   ${media.mobile} {
     border-radius: 24px;
+
+    &:has([data-b4-typing]) {
+      height: 100%;
+      min-height: 0;
+      justify-content: flex-start;
+      overflow: hidden;
+    }
   }
 
   ${({ $mobileFooter }) =>
@@ -189,5 +206,12 @@ const StageBody = styled.div`
 
   ${media.mobile} {
     gap: 16px;
+
+    &:has([data-b4-typing]) {
+      min-height: 0;
+      flex: 1;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
   }
 `

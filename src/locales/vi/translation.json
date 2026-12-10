@@ -52,6 +52,19 @@
     "preparingStudy": "Đang chuẩn bị môi trường học tập..."
   },
   "speak": {
+    "mode": {
+      "title": "Chọn phương thức nhận dạng giọng nói",
+      "basic": "Chế độ nhận dạng cơ bản",
+      "ai": "Chế độ phân tích AI",
+      "basicDescription": "Luyện nói nhanh với tính năng nhận dạng giọng nói của trình duyệt.",
+      "aiDescription": "AI phân tích bản ghi. Bạn có thể xem dạng sóng và nghe lại giọng nói của mình.",
+      "recommended": "Đề xuất cho thiết bị này",
+      "basicUnavailable": "Trình duyệt này không hỗ trợ chế độ nhận dạng cơ bản.",
+      "analysisTime": "Khi chọn Chế độ phân tích AI, quá trình phân tích có thể mất đến khoảng 20–30 giây, tùy vào hiệu năng thiết bị.",
+      "preparingAi": "Đang chuẩn bị chế độ phân tích AI…",
+      "done": "Xong",
+      "notNow": "Để sau"
+    },
     "originalVoice": "Nghe giọng mẫu",
     "myVoice": "Nghe giọng của tôi",
     "originalWave": "Người bản ngữ",
@@ -104,7 +117,7 @@
     "readBookBeforeStudy": "Có thể tiếp tục làm bài tập sau khi đã đọc sách xong.",
     "quizRequiresFullReading": "Bạn có thể làm bài quiz sau khi đọc hết câu chuyện.",
     "previewCannotStudy": "Bài học sẽ có sẵn sau khi lớp học bắt đầu.",
-    "resumeFromLastRead": "Bạn có muốn đọc tiếp từ chỗ đang đọc dở không?",
+    "resumeFromLastRead": "Bạn có muốn đọc tiếp từ đoạn đã đọc lần trước không?",
     "bookmarkSaveFailed": "Lưu bookmark không thành công."
   },
   "study": {
@@ -121,6 +134,9 @@
     "speakExitConfirm": "Bạn có muốn thoát phần luyện nói không?",
     "reviewBadge": "Review Mode",
     "vocabularyPractice": {
+      "practiceAgainPrompt": "Bạn có muốn thử kiểm tra xem mình đã hiểu bài chưa?",
+      "startTest": "Làm bài kiểm tra",
+      "practiceAgain": "Luyện tập thêm",
       "prompt": "Hãy đọc to từ này.",
       "testRecordingPrompt": "Hãy nhìn nghĩa và nói từ tiếng Anh.",
       "recording": "Đang ghi âm...",

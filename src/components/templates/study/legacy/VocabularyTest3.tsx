@@ -25,6 +25,7 @@ import { QuizBody } from '@components/atoms/study/layout/QuizBody'
 import ConsumableSpellingKeyboard from '@components/organisms/study/common/ConsumableSpellingKeyboard'
 import MobileVocabularyInput from '@components/organisms/study/common/MobileVocabularyInput'
 import SpellingInputDisplay from '@components/organisms/study/common/SpellingInputDisplay'
+import VocabularyPracticeChoicePopup from '@components/organisms/study/common/VocabularyPracticeChoicePopup'
 import { AppContext, AppContextProps } from '@contexts/AppContext'
 import { useHeartContext } from '@contexts/HeartContext'
 import { useQuizFeedbackOptional } from '@contexts/QuizFeedbackContext'
@@ -62,6 +63,7 @@ import {
   getInputChars,
   isSpellingCorrect,
 } from '@utils/spellingUtils'
+import { isBookLevelAtLeastTwo } from '@utils/story/bookLevel'
 
 const AFTER_AUDIO_FALLBACK_MS = 6000
 const VOCA_TYPE_SPACE = true
@@ -103,6 +105,7 @@ export default function VocabularyTest3(props: ILegacyStudyData) {
     null,
   )
   const [isPracticePronunciation, setIsPracticePronunciation] = useState(false)
+  const [isPracticeChoiceOpen, setIsPracticeChoiceOpen] = useState(false)
   const [testInputMode, setTestInputMode] = useState<
     'simple' | 'full' | 'recording'
   >('simple')
@@ -204,27 +207,45 @@ export default function VocabularyTest3(props: ILegacyStudyData) {
     ? getQuizMeta(practiceQuizIndex ?? currentQuizIndex)
     : null
 
+  const canRepeatPractice =
+    props.currentStep === 2 && isBookLevelAtLeastTwo(bookInfo.BookLevel)
+  const practiceGroupSize = Math.min(
+    PRACTICE_GROUP_SIZE,
+    totalQuiz - currentQuizIndex + 1,
+  )
+
   const advancePractice = useCallback(() => {
-    if (practiceQuizIndex === null) return
+    if (practiceQuizIndex === null || isPracticeChoiceOpen) return
 
     const nextPracticeQuizIndex = practiceQuizIndex + 1
-    const groupStartQuizIndex =
-      Math.floor((practiceQuizIndex - 1) / PRACTICE_GROUP_SIZE) *
-        PRACTICE_GROUP_SIZE +
-      1
-    const groupEndQuizIndex = Math.min(
-      groupStartQuizIndex + PRACTICE_GROUP_SIZE - 1,
-      totalQuiz,
-    )
+    const groupEndQuizIndex = currentQuizIndex + practiceGroupSize - 1
+    const isGroupComplete = nextPracticeQuizIndex > groupEndQuizIndex
 
     setInputLetters('')
     setCheckedIncorrect(false)
     setIsPracticePronunciation(false)
-    setPracticeQuizIndex(
-      nextPracticeQuizIndex <= groupEndQuizIndex ? nextPracticeQuizIndex : null,
-    )
+
+    if (isGroupComplete && canRepeatPractice) {
+      isWorking.current = true
+      setIsPracticeChoiceOpen(true)
+      return
+    }
+
+    setPracticeQuizIndex(isGroupComplete ? null : nextPracticeQuizIndex)
     isWorking.current = false
-  }, [practiceQuizIndex, totalQuiz])
+  }, [
+    canRepeatPractice,
+    currentQuizIndex,
+    isPracticeChoiceOpen,
+    practiceGroupSize,
+    practiceQuizIndex,
+  ])
+
+  const handlePracticeChoice = (practiceAgain: boolean) => {
+    setPracticeQuizIndex(practiceAgain ? currentQuizIndex : null)
+    setIsPracticeChoiceOpen(false)
+    isWorking.current = false
+  }
 
   const {
     isRecordingMode,
@@ -377,7 +398,7 @@ export default function VocabularyTest3(props: ILegacyStudyData) {
   }
 
   useEffect(() => {
-    if (practiceQuizIndex === null) {
+    if (practiceQuizIndex === null || isPracticeChoiceOpen) {
       playedPracticeAudioIndexRef.current = null
       return
     }
@@ -385,7 +406,7 @@ export default function VocabularyTest3(props: ILegacyStudyData) {
 
     playedPracticeAudioIndexRef.current = practiceQuizIndex
     if (currentMeta?.sound) playAudio(currentMeta.sound)
-  }, [practiceQuizIndex, currentMeta?.sound])
+  }, [practiceQuizIndex, currentMeta?.sound, isPracticeChoiceOpen])
 
   useEffect(() => {
     if (!isPracticePronunciation) resetRecordingAnalysis()
@@ -614,7 +635,7 @@ export default function VocabularyTest3(props: ILegacyStudyData) {
   )
 
   useSpellingPhysicalKeyboard({
-    enabled: !isMobileViewport,
+    enabled: !isMobileViewport && !isPracticeChoiceOpen,
     captureTab: false,
     allowSpace: VOCA_TYPE_SPACE,
     onKeyPress: handleKeyPress,
@@ -837,6 +858,12 @@ export default function VocabularyTest3(props: ILegacyStudyData) {
           onKeyPress={handleKeyPress}
         />
       </TypingContent>
+      {isPracticeChoiceOpen ? (
+        <VocabularyPracticeChoicePopup
+          onPracticeAgain={() => handlePracticeChoice(true)}
+          onStartTest={() => handlePracticeChoice(false)}
+        />
+      ) : null}
     </VocabularyBody>
   )
 }

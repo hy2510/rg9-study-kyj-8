@@ -52,6 +52,19 @@
     "preparingStudy": "Getting your study ready..."
   },
   "speak": {
+    "mode": {
+      "title": "Choose a speech recognition mode",
+      "basic": "Basic Recognition Mode",
+      "ai": "AI Analysis Mode",
+      "basicDescription": "Practice quickly with your browser’s speech recognition.",
+      "aiDescription": "AI analyzes your recording. View your waveform and listen to your voice again.",
+      "recommended": "Recommended for this device",
+      "basicUnavailable": "Basic Recognition Mode is unavailable in this browser.",
+      "analysisTime": "If you choose AI Analysis Mode, analysis can take up to 20–30 seconds depending on your device’s performance.",
+      "preparingAi": "Preparing AI analysis mode…",
+      "done": "Done",
+      "notNow": "Not Now"
+    },
     "originalVoice": "Listen to original",
     "myVoice": "Listen to my voice",
     "originalWave": "Native speaker",
@@ -104,7 +117,7 @@
     "readBookBeforeStudy": "You can start the study after reading the book.",
     "quizRequiresFullReading": "You can take the quiz after reading the story to the end.",
     "previewCannotStudy": "Study is available after the class begins.",
-    "resumeFromLastRead": "Would you like to continue reading from where you left off?",
+    "resumeFromLastRead": "Would you like to continue reading where you left off last time?",
     "bookmarkSaveFailed": "Failed to save the bookmark."
   },
   "study": {
@@ -121,6 +134,9 @@
     "speakExitConfirm": "Would you like to exit Speak practice?",
     "reviewBadge": "Review Mode",
     "vocabularyPractice": {
+      "practiceAgainPrompt": "Ready to see how well you know these words?",
+      "startTest": "Take the test",
+      "practiceAgain": "Practice more",
       "prompt": "Say the word aloud.",
       "testRecordingPrompt": "Look at the meaning and say the English word.",
       "recording": "Recording...",

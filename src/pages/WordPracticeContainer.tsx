@@ -16,6 +16,8 @@ import { AppContext, AppContextProps } from '@contexts/AppContext'
 import useAudioPreload from '@hooks/common/useAudioPreload'
 import useImagePreload from '@hooks/common/useImagePreload'
 import { useLowQualitySpeechMode } from '@hooks/speak/useLowQualitySpeechMode'
+import { useMobileViewport } from '@hooks/useMobileViewport'
+import { useVisualViewportRect } from '@hooks/useVisualViewportRect'
 import type { WordPracticeQuizItem } from '@interfaces/study/word-practice/wordPractice'
 import {
   isTranscriptionWorkerReady,
@@ -41,7 +43,8 @@ import { buildWordPracticeTrackItems } from '@utils/buildWordPracticeTrackItems'
 
 export default function WordPracticeContainer() {
   const { bookInfo, studyInfo } = useContext(AppContext) as AppContextProps
-  const language: string = (window as Window & { REF?: { language?: string } }).REF?.language ?? 'ko'
+  const language: string =
+    (window as Window & { REF?: { language?: string } }).REF?.language ?? 'ko'
 
   const { enabled: lowQualityEnabled } = useLowQualitySpeechMode()
   const [isModelReady, setIsModelReady] = useState(
@@ -113,7 +116,9 @@ export default function WordPracticeContainer() {
 
   const preloadImageUrls = useMemo(
     () =>
-      trackAItems.map((item) => item.image).filter((url): url is string => !!url),
+      trackAItems
+        .map((item) => item.image)
+        .filter((url): url is string => !!url),
     [trackAItems],
   )
   const preloadSoundUrls = useMemo(
@@ -149,11 +154,26 @@ export default function WordPracticeContainer() {
     [],
   )
 
+  const mobile = useMobileViewport()
+  const fitViewport = mobile && track === 'b'
+  const viewport = useVisualViewportRect(fitViewport)
+
   if (!isModelReady || quizLoading) return <CenteredLoading fillViewport />
   if (quizError) return <div>Error: {quizError.message}</div>
 
   return (
-    <StoryViewWrapper>
+    <WordPracticeViewWrapper
+      style={
+        fitViewport
+          ? {
+              top: viewport.top,
+              left: viewport.left,
+              width: viewport.width,
+              height: viewport.height,
+            }
+          : undefined
+      }
+    >
       <WordPracticeHeader
         progress={sessionProgress.current}
         total={sessionProgress.total}
@@ -181,9 +201,17 @@ export default function WordPracticeContainer() {
           </WordPracticeActivityStage>
         </PracticeContent>
       </StoryBodyWrapper>
-    </StoryViewWrapper>
+    </WordPracticeViewWrapper>
   )
 }
+
+const WordPracticeViewWrapper = styled(StoryViewWrapper)`
+  font-family: 'Rg-R', 'Chiron GoRound TC', sans-serif;
+
+  :where(button, input, select, textarea) {
+    font-family: inherit;
+  }
+`
 
 const PracticeContent = styled.div`
   display: flex;

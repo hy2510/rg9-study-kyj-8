@@ -4,17 +4,18 @@ import { useTranslation } from 'react-i18next'
 import styled, { css, keyframes } from 'styled-components'
 
 import { IconArrowRightWhite } from '@components/atoms/common/icons/IconArrowRightWhite'
+import { IconChevronDown } from '@components/atoms/common/icons/IconChevronDown'
 import { IconMicWhite } from '@components/atoms/common/icons/IconMicWhite'
 import TextBox from '@components/atoms/common/TextBox'
 import PopupLayout from '@components/molecules/common/PopupLayout'
-import LowQualitySpeechCheckbox from '@components/molecules/speak/LowQualitySpeechCheckbox'
+import SpeakModeSettingsPopup from '@components/organisms/speak/SpeakModeSettingsPopup'
 import SpeakWaveformComparison from '@components/organisms/speak/SpeakWaveformComparison'
 import {
   isTranscriptionWorkerReady,
   warmupTranscriptionWorker,
 } from '@services/localSpeakTranscription'
-import useSpeakFeedbackSound from '@src/hooks/speak/useSpeakFeedbackSound'
 import { useLowQualitySpeechMode } from '@src/hooks/speak/useLowQualitySpeechMode'
+import useSpeakFeedbackSound from '@src/hooks/speak/useSpeakFeedbackSound'
 import useSpeakUserAudio from '@src/hooks/speak/useSpeakUserAudio'
 import { useSpeakRecordingAnalysis } from '@src/hooks/story/useSpeakRecordingAnalysis'
 import { SpeakPageProps } from '@src/interfaces/study/speak/ISpeak'
@@ -60,6 +61,7 @@ export default function SpeakPracticePopup({
   const targetSentence = speakData[quizIndex]?.Sentence ?? ''
   const [playbackTrack, setPlaybackTrack] = useState<'original' | 'user'>()
   const [isWaveformReady, setIsWaveformReady] = useState(false)
+  const [isModeSettingsOpen, setIsModeSettingsOpen] = useState(false)
   const [isModelReady, setIsModelReady] = useState(isTranscriptionWorkerReady)
   const {
     enabled: lowQualityEnabled,
@@ -153,10 +155,12 @@ export default function SpeakPracticePopup({
   const isCorrect = recordingResult === 'correct'
   const isIncorrect = recordingResult === 'incorrect'
   const hasFinalResult = isCorrect || isIncorrect
+  const isPreparingAi = !lowQualityEnabled && !isModelReady
+  const modeName = t(lowQualityEnabled ? 'speak.mode.basic' : 'speak.mode.ai')
   const recordDisabled =
     isPlaying ||
     !isWaveformReady ||
-    (!lowQualityEnabled && !isModelReady) ||
+    isPreparingAi ||
     isAnalyzing ||
     audioDuration === 0 ||
     isRecordingMode ||
@@ -166,11 +170,7 @@ export default function SpeakPracticePopup({
 
   return (
     <PopupLayout onClose={onClose}>
-      <MainContainer
-        isCorrect={isCorrect}
-        isIncorrect={isIncorrect}
-        $reserveDock={canOfferLowQuality}
-      >
+      <MainContainer isCorrect={isCorrect} isIncorrect={isIncorrect}>
         {isRecordingMode ? (
           <StatusDot $status='recording' aria-hidden />
         ) : isCorrect ? (
@@ -192,7 +192,6 @@ export default function SpeakPracticePopup({
           >
             {sentenceDisplayTokens.map((token, tokenIndex) => {
               if (token.wordIndex === undefined) return token.text
-
               return (
                 <SentenceWord
                   key={`${token.text}-${tokenIndex}`}
@@ -238,14 +237,23 @@ export default function SpeakPracticePopup({
           </MicrophonePreparing>
         ) : null}
         <BottomDock>
-          {canOfferLowQuality ? (
-            <LowQualitySpeechCheckbox
-              checked={!lowQualityEnabled}
+          <ModeControl>
+            <ModeButton
+              type='button'
+              aria-haspopup='dialog'
+              aria-expanded={isModeSettingsOpen}
               disabled={isRecordingMode || isAnalyzing || isSaving}
-              label={t('speak.preciseScoringMode')}
-              onChange={(enabled) => setLowQualityEnabled(!enabled)}
-            />
-          ) : null}
+              onClick={() => setIsModeSettingsOpen(true)}
+            >
+              <span>{modeName}</span>
+              <IconChevronDown alt='' />
+            </ModeButton>
+            {isPreparingAi && (
+              <ModeStatus role='status'>
+                {t('speak.mode.preparingAi')}
+              </ModeStatus>
+            )}
+          </ModeControl>
           <Actions>
             <div className='record-button-container'>
               <RecordButton
@@ -289,6 +297,14 @@ export default function SpeakPracticePopup({
           </Actions>
         </BottomDock>
       </MainContainer>
+      {isModeSettingsOpen && (
+        <SpeakModeSettingsPopup
+          basicMode={lowQualityEnabled}
+          canUseBasic={canOfferLowQuality}
+          onModeChange={setLowQualityEnabled}
+          onClose={() => setIsModeSettingsOpen(false)}
+        />
+      )}
     </PopupLayout>
   )
 }
@@ -296,21 +312,19 @@ export default function SpeakPracticePopup({
 const MainContainer = styled.div<{
   isCorrect: boolean
   isIncorrect: boolean
-  $reserveDock: boolean
 }>`
   flex: 1;
   width: calc(100% - 40px);
   min-height: 0;
   height: calc(100% - 40px);
   padding: 20px;
-  padding-bottom: ${({ $reserveDock }) => ($reserveDock ? '108px' : '20px')};
+  padding-bottom: 108px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   background-color: ${({ isCorrect, isIncorrect }) =>
     isCorrect ? '#d3ffbc' : isIncorrect ? '#FDEDEF' : '#fff'};
-  flex-direction: column;
   gap: 12px;
   position: relative;
   z-index: 1;
@@ -384,6 +398,46 @@ const BottomDock = styled.div`
   flex-direction: column;
   align-items: center;
   gap: 12px;
+`
+
+const ModeControl = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  color: #354257;
+  font-family: 'Rg-R', 'Chiron GoRound TC', sans-serif;
+`
+
+const ModeButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: 'Rg-B', 'Chiron GoRound TC', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+
+  > img {
+    flex-shrink: 0;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+`
+
+const ModeStatus = styled.span`
+  font-size: 0.75rem;
 `
 
 const Actions = styled.div`

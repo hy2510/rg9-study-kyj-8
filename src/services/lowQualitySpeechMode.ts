@@ -1,7 +1,7 @@
+import { isBuiltInSpeechRecognitionSupported } from '@services/builtInSpeechRecognition'
 import { warmupTranscriptionWorker } from '@services/localSpeakTranscription'
 
 const STORAGE_KEY = 'low-quality-speech-mode'
-const SHOW_PRECISE_SCORING_TOGGLE_FOR_TEST = false
 
 type Listener = () => void
 
@@ -9,12 +9,19 @@ const listeners = new Set<Listener>()
 
 function readDeviceMemory(): number | undefined {
   if (typeof navigator === 'undefined') return undefined
-  const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory
-  return typeof memory === 'number' && Number.isFinite(memory) ? memory : undefined
+  const memory = (navigator as Navigator & { deviceMemory?: number })
+    .deviceMemory
+  return typeof memory === 'number' && Number.isFinite(memory)
+    ? memory
+    : undefined
 }
 
 export function canOfferLowQualityMode(): boolean {
-  if (SHOW_PRECISE_SCORING_TOGGLE_FOR_TEST) return true
+  return isBuiltInSpeechRecognitionSupported()
+}
+
+export function isBasicSpeechModeRecommended(): boolean {
+  if (!canOfferLowQualityMode()) return false
   const memory = readDeviceMemory()
   return memory !== undefined && memory <= 4
 }
@@ -34,8 +41,7 @@ function readStoredEnabled(): boolean | undefined {
 function resolveEnabled(): boolean {
   if (!canOfferLowQualityMode()) return false
   const stored = readStoredEnabled()
-  if (stored === undefined) return true
-  return stored
+  return stored ?? isBasicSpeechModeRecommended()
 }
 
 let enabledSnapshot = resolveEnabled()

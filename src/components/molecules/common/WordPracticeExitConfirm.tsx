@@ -64,13 +64,13 @@ const Dialog = styled.div`
   padding: 28px 24px 24px;
   background-color: #fff;
   border: 1.5px solid #e9edf3;
-  border-radius: 20px;
+  border-radius: 24px;
   box-shadow: 0 12px 32px rgba(60, 75, 98, 0.18);
 
   ${media.mobile} {
     width: calc(100vw - 32px);
     padding: 24px 20px 20px;
-    border-radius: 16px;
+    border-radius: 20px;
   }
 `
 
@@ -103,7 +103,7 @@ const ActionButton = styled.button<{ $variant: 'primary' | 'secondary' }>`
   flex: 1;
   min-height: 44px;
   padding: 0 16px;
-  border-radius: 12px;
+  border-radius: 16px;
   border: 1.5px solid
     ${({ $variant }) => ($variant === 'primary' ? '#3c4b62' : '#e9edf3')};
   background-color: ${({ $variant }) =>

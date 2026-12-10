@@ -61,12 +61,12 @@ const ExitButton = styled.button`
   right: calc(15px + env(safe-area-inset-right, 0px));
   z-index: 100;
   width: 44px;
-  height: 40px;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
   border: none;
-  border-radius: 100px;
+  border-radius: 50%;
   background: rgb(255, 255, 255, 0.5);
   padding: 0;
   cursor: pointer;
@@ -76,7 +76,7 @@ const ExitButton = styled.button`
     top: calc(10px + env(safe-area-inset-top, 0px));
     right: calc(10px + env(safe-area-inset-right, 0px));
     width: 40px;
-    height: 36px;
+    height: 40px;
   }
 
   &:active {
